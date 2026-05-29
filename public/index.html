@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dumb Charades 🎬</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 1 — SETUP
+  ══════════════════════════════════════════════ -->
+  <div id="screen-setup" class="screen active">
+    <div class="setup-bg">
+      <div class="film-strip top"></div>
+      <div class="film-strip bottom"></div>
+    </div>
+
+    <div class="setup-card">
+      <div class="logo">
+        <span class="logo-icon">🎬</span>
+        <h1>Dumb<br/>Charades</h1>
+        <p class="tagline">Act it out. No words allowed.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Industry -->
+        <div class="field-group">
+          <label for="industry">Movie Industry</label>
+          <div class="select-wrap">
+            <select id="industry">
+              <option value="hollywood">🇺🇸 Hollywood</option>
+              <option value="bollywood">🇮🇳 Bollywood</option>
+              <option value="tollywood">🎭 Tollywood</option>
+              <option value="kollywood">🎭 Kollywood</option>
+              <option value="korean">🇰🇷 Korean</option>
+              <option value="french">🇫🇷 French</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Time Period -->
+        <div class="field-group full-width">
+          <label>Time Period: <span id="year-range-label">2000 – 2024</span></label>
+          <div class="range-row">
+            <span class="range-cap" id="from-label">2000</span>
+            <div class="dual-range-wrap">
+              <input type="range" id="from-year" min="1970" max="2024" value="2000" step="1" />
+              <input type="range" id="to-year"   min="1970" max="2024" value="2024" step="1" />
+              <div class="range-track-fill" id="range-fill"></div>
+            </div>
+            <span class="range-cap" id="to-label">2024</span>
+          </div>
+        </div>
+
+        <!-- Timer Toggle -->
+        <div class="field-group full-width">
+          <div class="toggle-row">
+            <label for="timer-toggle" class="toggle-label">
+              <span>⏱ Enable Timer</span>
+              <div class="toggle-switch">
+                <input type="checkbox" id="timer-toggle" />
+                <span class="slider"></span>
+              </div>
+            </label>
+          </div>
+
+          <div id="timer-options" class="timer-options hidden">
+            <div class="preset-btns">
+              <button class="preset-btn active" data-secs="30">30s</button>
+              <button class="preset-btn" data-secs="60">60s</button>
+              <button class="preset-btn" data-secs="90">90s</button>
+              <button class="preset-btn" data-secs="120">2m</button>
+              <button class="preset-btn" data-secs="custom">Custom</button>
+            </div>
+            <div id="custom-timer-row" class="custom-timer-row hidden">
+              <input type="number" id="custom-seconds" min="5" max="600" value="45" placeholder="seconds" />
+              <span>seconds</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <button id="start-btn" class="btn-primary">
+        <span class="btn-text">🎭 Start Game</span>
+        <span class="btn-loading hidden">Loading movies…</span>
+      </button>
+
+      <div id="setup-error" class="error-msg hidden"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       SCREEN 2 — GAME
+  ══════════════════════════════════════════════ -->
+  <div id="screen-game" class="screen">
+
+    <header class="game-header">
+      <div class="game-meta">
+        <span id="industry-badge" class="badge">Hollywood</span>
+        <span id="year-badge" class="badge">2000–2024</span>
+      </div>
+      <div class="movie-counter">
+        <span id="movies-shown">0</span> shown &nbsp;·&nbsp; <span id="movies-left">0</span> left
+      </div>
+      <button id="back-btn" class="btn-ghost">← Setup</button>
+    </header>
+
+    <main class="game-main">
+
+      <!-- Timer Ring -->
+      <div id="timer-ring-wrap" class="timer-ring-wrap hidden">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-progress" id="ring-progress" cx="60" cy="60" r="52"
+                  stroke-dasharray="326.7" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text">
+          <span id="timer-display">--</span>
+          <small>sec</small>
+        </div>
+      </div>
+
+      <!-- Movie Card -->
+      <div id="movie-card" class="movie-card idle">
+        <div class="card-inner">
+          <div class="card-front">
+            <div class="clapperboard">🎬</div>
+            <p>Press <strong>Pick a Movie</strong><br/>to begin</p>
+          </div>
+          <div class="card-back">
+            <div class="movie-title-wrap">
+              <p class="movie-label">ACT THIS OUT →</p>
+              <h2 id="movie-title">Movie Title</h2>
+              <p id="movie-year" class="movie-year">2023</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="game-controls">
+        <button id="pick-btn" class="btn-pick">
+          🎲 Pick a Movie
+        </button>
+        <div class="secondary-controls">
+          <button id="timer-start-btn" class="btn-secondary hidden">▶ Start Timer</button>
+          <button id="timer-stop-btn"  class="btn-secondary hidden">⏸ Pause</button>
+          <button id="timer-reset-btn" class="btn-secondary hidden">↺ Reset Timer</button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Time Up Overlay -->
+    <div id="timeup-overlay" class="overlay hidden">
+      <div class="overlay-box">
+        <div class="overlay-icon">⏰</div>
+        <h2>Time's Up!</h2>
+        <p>Did they get it?</p>
+        <div class="overlay-actions">
+          <button id="timeup-next" class="btn-primary">Next Movie →</button>
+          <button id="timeup-dismiss" class="btn-ghost">Keep Going</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Movies Done Overlay -->
+    <div id="done-overlay" class="overlay hidden">
+      <div class="overlay-box">
+        <div class="overlay-icon">🏆</div>
+        <h2>All Done!</h2>
+        <p id="done-count">You went through all movies!</p>
+        <div class="overlay-actions">
+          <button id="restart-btn" class="btn-primary">🔄 Play Again</button>
+          <button id="change-setup-btn" class="btn-ghost">← Change Setup</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-game -->
+
+  <!-- Loading Screen -->
+  <div id="screen-loading" class="screen loading-screen">
+    <div class="loader-wrap">
+      <div class="film-loader">
+        <div class="reel"></div>
+        <div class="reel"></div>
+      </div>
+      <p id="loading-text">Fetching movies…</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
